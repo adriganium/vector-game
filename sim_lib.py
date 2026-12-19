@@ -6,10 +6,9 @@ import pygame
 
 from config import *
 
-players = []   
-objects = []
 
 class Player:
+    color = COLORS[0]           
     def __init__(self, pos, vel):
         self.pos = Vector2(pos)   
         self.vel = Vector2(vel)   
@@ -26,7 +25,9 @@ class Player:
         elif self.vel != 0 :
             self.accel = -SLOW * self.vel
 
-        self.vel += self.accel * dt
+        if self.vel.length() < MAX_SPEED:
+            self.vel += self.accel * dt
+        
 
         self.pos.x %= W
         self.pos.y %= H
@@ -34,8 +35,14 @@ class Player:
     def add_velocity(self, vec):
         self.vel += vec
 
+    def limit_speed(self):
+        # capped at MAX_SPEED: keep direction, cut length
+        if self.vel.length_squared() > MAX_SPEED * MAX_SPEED:
+            self.vel.scale_to_length(MAX_SPEED)
+
 
 class Player_2(Player):
+    color = COLORS[1]            
     def update(self, dt, keys):
         self.pos += self.vel * dt
 
@@ -47,8 +54,9 @@ class Player_2(Player):
         elif self.vel != 0:
             self.accel = -SLOW * self.vel
 
-        self.vel += self.accel * dt
-
+        if self.vel.length() < MAX_SPEED:
+            self.vel += self.accel * dt
+        
         self.pos.x %= W
         self.pos.y %= H
 
@@ -73,6 +81,7 @@ class Follower(Player):
 
 
 class Puller(Player):
+    color = PULLER_COLOR        
     def __init__(self, pos, vel, strength):
         super().__init__(pos, vel)
         self.vel = Vector2(0, 0)     
@@ -93,6 +102,7 @@ class Puller(Player):
 
 
 class Pusher(Player):
+    color = PUSHER_COLOR         
     def __init__(self, pos, vel, strength):
         super().__init__(pos, vel)
         self.vel = Vector2(0,0)
@@ -129,7 +139,6 @@ def draw_arrow(surf, origin, vec, scale, color, width=3):
         end - d * head + Vector2(-d.y, d.x) * (head * 0.55),
     ])
 
-
 def check_kill(players):
     if players[0].pos.distance_to(players[1].pos) >= KILL_DIST:
         return None
@@ -148,4 +157,12 @@ def spawn_player_2():
     p2 = Player_2(SPAWNS[1], (0, 0))    
     players.append(p2)
 
+def spawn_pullers(puller_count):
+    pullers = [Puller((random.uniform(0, W), random.uniform(0, H)),
+                      (0, 0), PULL_STRENGTH) for _ in range(puller_count)]
+    objects.extend(pullers)
 
+def spawn_pushers(pusher_count):
+    pushers = [Pusher((random.uniform(0, W), random.uniform(0, H)),
+                  (0, 0), PUSH_STRENGTH) for _ in range(pusher_count)]
+    objects.extend(pushers)

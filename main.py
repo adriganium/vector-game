@@ -17,22 +17,13 @@ def main():
     spawn_player_1()
     spawn_player_2()
 
-    well = Puller((random.uniform(0, W), random.uniform(0, H)),
-                  (0, 0), PULL_STRENGTH)
-    well1 = Puller((random.uniform(0, W), random.uniform(0, H)),
-                  (0, 0), PULL_STRENGTH)
-    well2 = Puller((random.uniform(0, W), random.uniform(0, H)),
-                  (0, 0), PULL_STRENGTH)
-    pusher = Pusher((random.uniform(0, W), random.uniform(0, H)),
-                  (0, 0), PUSH_STRENGTH)
 
+    pusher_count = random.randint(0, 2)
+    puller_count = random.randint(0, 2)
+    spawn_pullers(puller_count)
+    spawn_pushers(pusher_count)
 
     
-    objects[:] = [well, well1, well2, pusher]
-
-   #          Follower((p1.pos.x, 60), (0, 0), p1),     # one follower each,
-   #           Follower((p2.pos.x, H - 60), (0, 0), p2)] # spawned away from its target
-
     running = True
 
     while running:
@@ -49,6 +40,7 @@ def main():
             for m in group:
                 if m.update(dt, keys):
                     running = False
+                m.limit_speed()
 
 
         killer = check_kill(players)
@@ -56,18 +48,22 @@ def main():
             scores[killer] += 1
             for m, (x, y) in zip(players, SPAWNS):
                 respawn(m, x, y)
-            for w in (well, well1, well2):
-                respawn(w, random.uniform(0, W), random.uniform(0, H))
+            objects.clear()
+            pusher_count = random.randint(0, 3)
+            puller_count = random.randint(0, 3)
+            spawn_pullers(puller_count)
+            spawn_pushers(pusher_count)
+
             
             
 
         screen.fill(BG)
     
         for group in (players, objects):
-            for i, m in enumerate(group):
-                pygame.draw.circle(screen, COLORS[i], m.pos, 8)
-                draw_arrow(screen, m.pos, m.vel, VEC_SCALE, (235, 70, 70))
-                draw_arrow(screen, m.pos, m.accel, VEC_SCALE, (80, 220, 120), width=2)
+            for m in group:
+                pygame.draw.circle(screen, m.color, m.pos, 8)
+                draw_arrow(screen, m.pos, m.vel, VEC_SCALE, PUSHER_COLOR)
+                draw_arrow(screen, m.pos, m.accel, VEC_SCALE, PULLER_COLOR, width=2)
 
         v = players[0].vel
         hud = font.render(f"speed {v.length():6.1f} px/s   "
