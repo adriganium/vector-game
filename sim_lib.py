@@ -1,17 +1,10 @@
 import math
 import pygame
 from pygame.math import Vector2
+import random
+import pygame
 
-W, H = 900, 600
-FPS = 60
-BG = (18, 20, 26)
-VEC_SCALE = 15   
-ACCEL = 2
-SLOW = 1
-FOLLOWER_SPEED = 100
-QUIT_DIST = 20         
-MIN_PULL_R2 = 50 * 50  # pullers pull as if the closest distance were 50 px
-
+from config import *
 
 class Mover:
     def __init__(self, pos, vel):

@@ -1,17 +1,4 @@
-import random
-
-import pygame
-from pygame.math import Vector2
-
-from sim_lib import W, H, BG, FPS, VEC_SCALE, Mover, WASDMover, Follower, Puller, draw_arrow
-
-KILL_DIST = 16        # centers closer than this = contact
-MIN_KILL_SPEED = 30   # the winner has to actually be moving
-PULL_STRENGTH = 3_000_000   # pull accel = strength / r^2  (at r=300px: 33 px/s^2)
-SPAWNS = ((W * 0.25, H / 2), (W * 0.75, H / 2))
-COLORS = [(120, 170, 255), (255, 170, 90),      # players
-          (80, 110, 180), (180, 110, 80),       # their followers (dimmer)
-          (190, 110, 255), (150, 90, 230), (225, 150, 255)]   # three wells
+from sim_lib import *
 
 
 def check_kill(movers):
@@ -20,9 +7,9 @@ def check_kill(movers):
     if movers[0].pos.distance_to(movers[1].pos) >= KILL_DIST:
         return None
     s = [m.vel.length() for m in movers]
-    if s[0] > s[1] and s[0] > MIN_KILL_SPEED:
+    if s[0] > s[1] :
         return 0
-    if s[1] > s[0] and s[1] > MIN_KILL_SPEED:
+    if s[1] > s[0] :
         return 1
     return None
 
@@ -55,7 +42,6 @@ def main():
    #          Follower((p1.pos.x, 60), (0, 0), p1),     # one follower each,
    #           Follower((p2.pos.x, H - 60), (0, 0), p2)] # spawned away from its target
     scores = [0, 0]
-    msg = "ram the slower mover - mind the violet wells"
 
     running = True
 
@@ -75,7 +61,6 @@ def main():
         killer = check_kill(movers)
         if killer is not None:
             scores[killer] += 1
-            msg = f"P{killer + 1} killed P{2 - killer}"
             for m, (x, y) in zip(movers, SPAWNS):
                 respawn(m, x, y)
             for w in (well, well1, well2):
@@ -93,7 +78,7 @@ def main():
         hud = font.render(f"speed {v.length():6.1f} px/s   "
                           f"vx {v.x:+6.1f}  vy {v.y:+6.1f}",
                           True, (220, 220, 220))
-        score_hud = font.render(f"P1 {scores[0]}   {msg}   {scores[1]} P2",
+        score_hud = font.render(f"P1 {scores[0]} {scores[1]} P2",
                                 True, (220, 220, 220))
 
         screen.blit(hud, (12, 10))
