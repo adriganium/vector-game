@@ -6,7 +6,10 @@ import pygame
 
 from config import *
 
-class Mover:
+players = []   
+objects = []
+
+class Player:
     def __init__(self, pos, vel):
         self.pos = Vector2(pos)   
         self.vel = Vector2(vel)   
@@ -15,7 +18,6 @@ class Mover:
     def update(self, dt, keys):
 
         self.pos += self.vel * dt
-
         ax = (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT])
         ay = (keys[pygame.K_DOWN]  - keys[pygame.K_UP])
 
@@ -33,11 +35,7 @@ class Mover:
         self.vel += vec
 
 
-class WASDMover(Mover):
-    # Same physics as Mover, but driven by W/A/S/D instead of the
-    # arrow keys. Mover.update can't be reused with super() because
-    # its key indexes are hardcoded, so the block is copied here.
-
+class Player_2(Player):
     def update(self, dt, keys):
         self.pos += self.vel * dt
 
@@ -55,9 +53,7 @@ class WASDMover(Mover):
         self.pos.y %= H
 
 
-class Follower(Mover):
-                 
-
+class Follower(Player):
     def __init__(self, pos, vel, target):
         super().__init__(pos, vel)      
         self.target = target           
@@ -71,27 +67,24 @@ class Follower(Mover):
             return True                
             
         self.accel = desired.normalize() * FOLLOWER_SPEED - self.vel
-            
-
         self.vel += self.accel * dt
         self.pos.x %= W
         self.pos.y %= H
 
 
-class Puller(Mover):
-    def __init__(self, pos, vel, strength, targets):
+class Puller(Player):
+    def __init__(self, pos, vel, strength):
         super().__init__(pos, vel)
-        self.vel = Vector2(0, 0)      # the well itself stays put
+        self.vel = Vector2(0, 0)     
         self.strength = strength
-        self.targets = targets        # who feels the pull (exclude self: d=0 has no direction)
 
     def update(self, dt, keys):
     
-        for m in self.targets:
-            d = self.pos - m.pos      # from the mover toward the well
+        for m in players:
+            d = self.pos - m.pos     
             if d.length_squared() == 0:
-                continue              # exact overlap: Vector2 == 0 is False, so check length
-            r2 = max(d.length_squared(), MIN_PULL_R2)  # clamp = finite pull at the center
+                continue              
+            r2 = max(d.length_squared(), MIN_PULL_R2) 
             m.add_velocity(d.normalize() * (self.strength / r2) * dt)
 
         self.pos += self.vel * dt
@@ -100,6 +93,17 @@ class Puller(Mover):
         self.pos.y %= H
 
 
+class Pusher(Player):
+    def __init__(self, pos, vel, strength):
+        super().__init__(pos, vel)
+        self.vel = Vector2(0,0)
+        self.strength = strength
+
+    def update(self, dt, keys):
+        self.pos += self.vel * dt
+        self.vel += self.accel * dt
+        self.pos.x %= W
+        self.pos.y %= H
 
 
 def draw_arrow(surf, origin, vec, scale, color, width=3):
