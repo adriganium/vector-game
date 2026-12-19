@@ -87,8 +87,7 @@ class Puller(Player):
             r2 = max(d.length_squared(), MIN_PULL_R2) 
             m.add_velocity(d.normalize() * (self.strength / r2) * dt)
 
-        self.pos += self.vel * dt
-        self.vel += self.accel * dt
+
         self.pos.x %= W
         self.pos.y %= H
 
@@ -100,13 +99,23 @@ class Pusher(Player):
         self.strength = strength
 
     def update(self, dt, keys):
-        self.pos += self.vel * dt
-        self.vel += self.accel * dt
+
+        for m in players:
+                    d = self.pos - m.pos     
+                    if d.length_squared() == 0:
+                        continue              
+                    r2 = max(d.length_squared(), MIN_PULL_R2) 
+                    m.add_velocity(d.normalize() * (self.strength / r2) * dt * -1)        
+
         self.pos.x %= W
         self.pos.y %= H
 
 
+
+
 def draw_arrow(surf, origin, vec, scale, color, width=3):
+
+
     length = vec.length()
     if length < 1:
         return
@@ -119,3 +128,24 @@ def draw_arrow(surf, origin, vec, scale, color, width=3):
         end - d * head + Vector2(d.y, -d.x) * (head * 0.55),
         end - d * head + Vector2(-d.y, d.x) * (head * 0.55),
     ])
+
+
+def check_kill(players):
+    if players[0].pos.distance_to(players[1].pos) >= KILL_DIST:
+        return None
+    s = [m.vel.length() for m in players]
+    if s[0] > s[1] :
+        return 0
+    if s[1] > s[0] :
+        return 1
+    return None
+
+def spawn_player_1():
+    p1 = Player(SPAWNS[0], (0, 0)) 
+    players.append(p1)
+
+def spawn_player_2():
+    p2 = Player_2(SPAWNS[1], (0, 0))    
+    players.append(p2)
+
+

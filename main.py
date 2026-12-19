@@ -1,17 +1,6 @@
 from sim_lib import *
 
 
-def check_kill(players):
-    if players[0].pos.distance_to(players[1].pos) >= KILL_DIST:
-        return None
-    s = [m.vel.length() for m in players]
-    if s[0] > s[1] :
-        return 0
-    if s[1] > s[0] :
-        return 1
-    return None
-
-
 def respawn(m, x, y):
     m.pos = Vector2(x, y)
     m.vel = Vector2(0, 0)
@@ -25,20 +14,21 @@ def main():
     clock = pygame.time.Clock()
     font = pygame.font.SysFont(None, 26)
 
+    spawn_player_1()
+    spawn_player_2()
 
-    p1 = Player_2(SPAWNS[0], (0, 0))          
-    p2 = Player(SPAWNS[1], (0, 0))              
     well = Puller((random.uniform(0, W), random.uniform(0, H)),
                   (0, 0), PULL_STRENGTH)
     well1 = Puller((random.uniform(0, W), random.uniform(0, H)),
                   (0, 0), PULL_STRENGTH)
     well2 = Puller((random.uniform(0, W), random.uniform(0, H)),
                   (0, 0), PULL_STRENGTH)
+    pusher = Pusher((random.uniform(0, W), random.uniform(0, H)),
+                  (0, 0), PUSH_STRENGTH)
 
 
-
-    players[:] = [p1, p2,] 
-    objects[:] = [well, well1, well2]
+    
+    objects[:] = [well, well1, well2, pusher]
 
    #          Follower((p1.pos.x, 60), (0, 0), p1),     # one follower each,
    #           Follower((p2.pos.x, H - 60), (0, 0), p2)] # spawned away from its target
