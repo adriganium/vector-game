@@ -43,6 +43,7 @@ class Player:
         for w in walls:
             if w.check_collision(self):
                 self.vel = -self.vel
+                self.accel = Vector2(0,0)
 
 
 class Player_2(Player):
