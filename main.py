@@ -23,7 +23,8 @@ def main():
     spawn_pullers(puller_count)
     spawn_pushers(pusher_count)
 
-    
+    spawn_wall(Vector2(random.uniform(0, W), random.uniform(0, H)), WALL_SIZE)
+
     running = True
 
     while running:
@@ -41,6 +42,7 @@ def main():
                 if m.update(dt, keys):
                     running = False
                 m.limit_speed()
+                m.check_wall(walls)
 
 
         killer = check_kill(players)
@@ -53,6 +55,8 @@ def main():
             puller_count = random.randint(0, 3)
             spawn_pullers(puller_count)
             spawn_pushers(pusher_count)
+            spawn_wall(Vector2(random.uniform(0, W), random.uniform(0, H)), WALL_SIZE)
+
 
             
             
@@ -64,6 +68,12 @@ def main():
                 pygame.draw.circle(screen, m.color, m.pos, 8)
                 draw_arrow(screen, m.pos, m.vel, VEC_SCALE, PUSHER_COLOR)
                 draw_arrow(screen, m.pos, m.accel, VEC_SCALE, PULLER_COLOR, width=2)
+
+        for w in walls:
+            r = pygame.Rect((0, 0), w.size)   
+            r.center = w.pos                  
+            pygame.draw.rect(screen, WALL_COLOR, r)
+
 
         v = players[0].vel
         hud = font.render(f"speed {v.length():6.1f} px/s   "

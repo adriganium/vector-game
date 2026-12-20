@@ -36,9 +36,13 @@ class Player:
         self.vel += vec
 
     def limit_speed(self):
-        # capped at MAX_SPEED: keep direction, cut length
         if self.vel.length_squared() > MAX_SPEED * MAX_SPEED:
             self.vel.scale_to_length(MAX_SPEED)
+
+    def check_wall(self, walls):
+        for w in walls:
+            if w.check_collision(self):
+                self.vel = -self.vel
 
 
 class Player_2(Player):
@@ -121,6 +125,19 @@ class Pusher(Player):
         self.pos.y %= H
 
 
+class wall:
+    color = WALL_COLOR
+
+    def __init__(self, pos, size):
+        self.pos = Vector2(pos)
+        self.size = size
+
+    def check_collision(self, player):
+        hw, hh = self.size[0] / 2, self.size[1] / 2
+        cx = max(self.pos.x - hw, min(player.pos.x, self.pos.x + hw))
+        cy = max(self.pos.y - hh, min(player.pos.y, self.pos.y + hh))
+        return (player.pos - Vector2(cx, cy)).length_squared() <= 8 ** 2
+
 
 
 def draw_arrow(surf, origin, vec, scale, color, width=3):
@@ -166,3 +183,6 @@ def spawn_pushers(pusher_count):
     pushers = [Pusher((random.uniform(0, W), random.uniform(0, H)),
                   (0, 0), PUSH_STRENGTH) for _ in range(pusher_count)]
     objects.extend(pushers)
+
+def spawn_wall(position, size):
+    walls.append(wall(position, size))
