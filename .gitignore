@@ -1,2 +1,8 @@
-# Created by venv; see https://docs.python.org/3/library/venv.html
+# Ignore everything (the project root is also a venv)...
 *
+
+# ...except the three main files
+!.gitignore
+!main.py
+!sim_lib.py
+!config.py
